@@ -75,12 +75,13 @@ namespace praticeC_
 
         class Character
         {
+            private int BaseHp = 100;
             public int Level { get; private set; } = 1;
             public string Name { get; set; }
             public string Job { get; set; }
             public int BaseAttackPoint { get; set; } = 5;
             public int BaseDefencePoint { get; set; } = 7;
-            public int Hp { get; private set; } = 20;
+            public int CurrentHp { get; private set; }
             public int Gold { get; private set; } = 1000;
             public int Exp { get; private set; } = 0;
             public int Stamina { get; private set; } = 2000;
@@ -105,10 +106,11 @@ namespace praticeC_
             {
                 get
                 {
-                    return Hp + (Level * 5);
+                    return BaseHp + (Level * 50);
                 }
             }
 
+            
             public int MaxExp
             {
                 get
@@ -117,10 +119,16 @@ namespace praticeC_
                 }
             }
 
+            public Character(string name, string job)
+            {
+                Name = name;
+                Job = job;
+                CurrentHp = MaxHp;
+            }
             public int DamagedHp(int damage)
             {
-                Hp -= damage;
-                return Hp;
+                CurrentHp -= damage;
+                return CurrentHp;
             }
 
             public int AddGold(int gold)
@@ -168,7 +176,7 @@ namespace praticeC_
             private void LevelUp()
             {
                 Level++;
-                Hp = MaxHp;
+                CurrentHp = MaxHp;
             }
 
             public List<Item> Inventory { get; private set; } = new List<Item>();
@@ -243,9 +251,7 @@ namespace praticeC_
         }
         static void Main(string[] args)
         {
-            Character player = new Character();
-            player.Name = "김하늘";
-            player.Job = "검사";
+            Character player = new Character("김하늘", "검사");
             Shop shop = new Shop();
 
             // 아이템 생성
@@ -322,8 +328,7 @@ namespace praticeC_
                 }
                 else if (playerSelect == 7)
                 {
-                    Console.WriteLine("던전 입장을 선택하셨습니다.");
-                    //EnterDungeon(player);
+                    EnterDungeon(player);
                 }
                 else if (playerSelect == 8)
                 {
@@ -1398,7 +1403,7 @@ namespace praticeC_
                 Console.WriteLine("||                                                                                                        ||");
                 Console.WriteLine($"||                                        공격력 : {player.CurrentAttackPoint,-5} ( +{player.SumEquipWeaponAp,4} )                                        ||");
                 Console.WriteLine($"||                                        방어력 : {player.CurrentDefencePoint,-5} ( +{player.SumEquipArmorGp,4} )                                        ||");
-                Console.WriteLine($"||                                        체  력 : {player.Hp,-6}                                                 ||");
+                Console.WriteLine($"||                                        체  력 : {player.CurrentHp,-5} / {player.MaxHp, 5}                                          ||");
                 Console.WriteLine($"||                                        E x p  : {player.Exp, -5} / {player.MaxExp,5}                                          ||");
                 Console.Write("||                                        ");
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -2217,39 +2222,143 @@ namespace praticeC_
                 Console.Write("던전입장");
                 Console.ForegroundColor = ConsoleColor.Cyan;
                 Console.WriteLine("                                                                                               ||");
-                Console.WriteLine("||                               이곳에서 던전으로 들어가기전 활동을 할 수 있습니다.                      ||");
+                Console.WriteLine("||                           이곳에서 던전으로 들어가기전 활동을 할 수 있습니다.                          ||");
                 Console.WriteLine("============================================================================================================");
+                Console.WriteLine("||                                                                                                        ||");
                 Console.WriteLine("|| 1. 쉬운 던전      |  방어력 5 이상 권장                                                                ||");
                 Console.WriteLine("|| 2. 일반 던전      |  방어력 11 이상 권장                                                               ||");
                 Console.WriteLine("|| 3. 어려운 던전    |  방어력 17 이상 권장                                                               ||");
                 Console.WriteLine("|| 0. 나가기                                                                                              ||");
+                Console.WriteLine("||                                                                                                        ||");
                 Console.WriteLine("============================================================================================================");
 
                 int playerInput = ScanInput();
 
-                if(playerInput == 1)
+                if (playerInput == 1)
                 {
-                    if(player.Hp >= 20)
+                    if (player.CurrentHp >= 20)
                     {
-                        if(player.CurrentDefencePoint >= 5)
+                        if (player.CurrentDefencePoint >= 5)
                         {
-                            Console.Clear();
-                            Console.WriteLine("============================================================================================================");
-                            Console.WriteLine("||                                                                                                        ||");
-                            Console.Write("|| ");
-                            Console.ForegroundColor = ConsoleColor.Yellow;
-                            Console.Write("던전 클리어");
-                            Console.ForegroundColor = ConsoleColor.Cyan;
-                            Console.WriteLine("                                                                                            ||");
-                            Console.WriteLine("||                                              축하합니다!!                                              ||");
-                            Console.WriteLine("||                                     쉬운 던전을 클리어 하였습니다.                                     ||");
-                            Console.WriteLine();
-                            Console.WriteLine("||                                               탐험 결과                                                ||");
+                            EasyDungeon(player);
+                        }
+                        else
+                        {
+                            Random randToFail = new Random();
+                            int fail = randToFail.Next(1, 11);
 
+                            if(fail <= 4)
+                            {
+                                FailDungeon(player);
+                            }
+                            else
+                            {
+                                EasyDungeon(player);
+                            }
                         }
                     }
+                    else
+                    {
+                        Console.WriteLine("현재 체력이 매우 부족합니다!");
+                        Console.ReadKey();
+                    }
+                }
+                else if (playerInput == 2)
+                {
+                    Console.WriteLine("일반 던전을 선택하셨습니다.");
+                    Console.ReadKey();
+                }
+                else if (playerInput == 3)
+                {
+                    Console.WriteLine("어려운 던전을 선택하셨습니다.");
+                    Console.ReadKey();
+                }
+                else if (playerInput == 0)
+                {
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("잘못된 입력입니다.");
+                    Console.ReadKey();
                 }
             }
+        }
+
+        static void EasyDungeon(Character player)
+        {
+            Random randToClear = new Random();
+            int randDamage = randToClear.Next(20, 36);
+            int damaged = 0;
+
+            if (randDamage >= player.CurrentDefencePoint)
+            {
+                damaged = randDamage - player.CurrentDefencePoint;
+            }
+
+            int j = randToClear.Next(10, 21);
+            int getGold = 1000 + (int)Math.Round(player.CurrentAttackPoint * j * 0.01);
+
+            Console.Clear();
+            Console.WriteLine("============================================================================================================");
+            Console.WriteLine("||                                                                                                        ||");
+            Console.Write("|| ");
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write("던전 클리어");
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("                                                                                            ||");
+            Console.WriteLine("||                                              축하합니다!!                                              ||");
+            Console.WriteLine("||                                     쉬운 던전을 클리어 하였습니다.                                     ||");
+            Console.WriteLine("||                                                                                                        ||");
+            Console.WriteLine("||                                               탐험 결과                                                ||");
+            Console.WriteLine("||                                                                                                        ||");
+            Console.Write($"|| 체력 {player.CurrentHp} -> ");
+            player.DamagedHp(damaged);
+            Console.WriteLine($" {player.CurrentHp}                                                                                         ||");
+            Console.Write($"|| Gold {player.Gold} -> ");
+            player.AddGold(getGold);
+            Console.WriteLine($" {player.Gold}                                                                                     ||");
+            Console.WriteLine("============================================================================================================");
+            Console.WriteLine("아무 키나 입력해 뒤로가기");
+            Console.ReadKey();
+        }
+
+        static void FailDungeon(Character player)
+        {
+            Random randToClear = new Random();
+            int randDamage = randToClear.Next(20, 36);
+            int damaged = 0;
+
+            if (randDamage >= player.CurrentDefencePoint)
+            {
+                damaged = randDamage - player.CurrentDefencePoint;
+            }
+
+            int j = randToClear.Next(10, 21);
+            int getGold = 1000 + (int)Math.Round(player.CurrentAttackPoint * j * 0.01);
+
+            Console.Clear();
+            Console.WriteLine("============================================================================================================");
+            Console.WriteLine("||                                                                                                        ||");
+            Console.Write("|| ");
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write("던전 클리어");
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("                                                                                            ||");
+            Console.WriteLine("||                                              축하합니다!!                                              ||");
+            Console.WriteLine("||                                     쉬운 던전을 클리어 하였습니다.                                     ||");
+            Console.WriteLine();
+            Console.WriteLine("||                                               탐험 결과                                                ||");
+            Console.WriteLine("||                                                                                                        ||");
+            Console.Write($"|| 체력 {player.CurrentHp} -> ");
+            player.DamagedHp(damaged);
+            Console.WriteLine($" {player.CurrentHp}                                                                                ||");
+            Console.Write($"|| Gold {player.Gold} -> ");
+            player.AddGold(getGold);
+            Console.WriteLine($" {player.Gold}                                                                               ||");
+            Console.WriteLine("============================================================================================================");
+            Console.WriteLine("아무 키나 입력해 뒤로가기");
+            Console.ReadKey();
         }
 
         /*static void PrintInventory(List<string> inv)
