@@ -16,6 +16,8 @@ namespace praticeC_
 {
     internal class practice1
     {
+        static string saveFilePath = "./Save/SaveFile.json";
+
         /*class Player
         {
             public string name;
@@ -2560,7 +2562,7 @@ namespace praticeC_
             Save.Add("playerStamina", player.CurrentStamina);
             Save.Add("playerInven", playerInven);
 
-            File.WriteAllText("./Save/SaveFile.json", Save.ToString());
+            File.WriteAllText(saveFilePath, Save.ToString());
         }
 
         /*static void PrintInventory(List<string> inv)
