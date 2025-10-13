@@ -16,7 +16,6 @@ namespace praticeC_
 {
     internal class practice1
     {
-        static string saveFilePath = "./Save/SaveFile.json";
 
         /*class Player
         {
@@ -275,6 +274,7 @@ namespace praticeC_
         {
             public List<Item> ShopList { get; private set; } = new List<Item>();
         }
+
         static void Main(string[] args)
         {
             Character player = new Character("김하늘", "검사");
@@ -362,9 +362,7 @@ namespace praticeC_
                 }
                 else if (playerSelect == 9)
                 {
-                    Console.WriteLine("저장을 선택하셨습니다.");
-                    Console.ReadKey();
-                    //Save?
+                    SaveLoad(player);
                 }
                 else if (playerSelect == 0)
                 {
@@ -2583,6 +2581,8 @@ namespace praticeC_
         }
         static void Save(Character player)
         {
+            string saveFilePath = "./Save/SaveFile.json";
+
             string playerInvenJson = JsonConvert.SerializeObject(player.Inventory);
 
             JObject Save = new JObject();
