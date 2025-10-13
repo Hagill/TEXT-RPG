@@ -8,6 +8,9 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace praticeC_
 {
@@ -80,8 +83,8 @@ namespace praticeC_
             public int Level { get; private set; } = 1;
             public string Name { get; set; }
             public string Job { get; set; }
-            public int BaseAttackPoint { get; set; } = 3;
-            public int BaseDefencePoint { get; set; } = 4;
+            public int BaseAttackPoint { get; set; } = 2;
+            public int BaseDefencePoint { get; set; } = 3;
             public int CurrentHp { get; private set; }
             public int Gold { get; private set; } = 1000;
             public int Exp { get; private set; } = 0;
@@ -92,7 +95,7 @@ namespace praticeC_
             {
                 get
                 {
-                    return BaseAttackPoint + (Level * 2) + (int)SumEquipWeaponAp;
+                    return BaseAttackPoint + (Level * 1) + (int)SumEquipWeaponAp;
                 }
             }
 
@@ -100,7 +103,7 @@ namespace praticeC_
             {
                 get
                 {
-                    return BaseDefencePoint + (Level * 3) + (int)SumEquipArmorGp;
+                    return BaseDefencePoint + (Level * 2) + (int)SumEquipArmorGp;
                 }
             }
 
@@ -2537,6 +2540,27 @@ namespace praticeC_
                 }
             }
             
+        }
+
+        static void Save(Character player)
+        {
+            string playerInvenJson = JsonConvert.SerializeObject(player.Inventory);
+
+            JObject Save = new JObject();
+            JArray playerInven = JArray.Parse(playerInvenJson);
+
+            Save.Add("playerName", player.Name);
+            Save.Add("plyaerJob", player.Job);
+            Save.Add("playerLevel", player.Level);
+            Save.Add("playerAP", player.CurrentAttackPoint);
+            Save.Add("playerDP", player.CurrentDefencePoint);
+            Save.Add("playerHp", player.CurrentHp);
+            Save.Add("playerGold", player.Gold);
+            Save.Add("playerExp", player.Exp);
+            Save.Add("playerStamina", player.CurrentStamina);
+            Save.Add("playerInven", playerInven);
+
+            File.WriteAllText("./Save/SaveFile.json", Save.ToString());
         }
 
         /*static void PrintInventory(List<string> inv)
