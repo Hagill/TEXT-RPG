@@ -2544,6 +2544,43 @@ namespace praticeC_
             
         }
 
+        static void SaveLoad(Character player)
+        {
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("============================================================================================================");
+                Console.WriteLine("||                                                                                                        ||");
+                Console.WriteLine("|| 1. 저장하기                                                                                            ||");
+                Console.WriteLine("|| 2. 불러오기                                                                                            ||");
+                Console.WriteLine("|| 0. 나가기                                                                                              ||");
+                Console.WriteLine("||                                                                                                        ||");
+                Console.WriteLine("============================================================================================================");
+
+                int playerInput = ScanInput();
+
+                if(playerInput == 1)
+                {
+                    Save(player);
+                    Console.WriteLine("플레이 데이터가 저장되었습니다.");
+                    Console.ReadKey();
+                }
+                else if(playerInput == 2)
+                {
+                    Console.WriteLine("불러오기를 선택하셨습니다.");
+                    Console.ReadKey();
+                }
+                else if(playerInput == 0)
+                {
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("잘못된 입력입니다.");
+                    Console.ReadKey();
+                }
+            }
+        }
         static void Save(Character player)
         {
             string playerInvenJson = JsonConvert.SerializeObject(player.Inventory);
@@ -2564,6 +2601,8 @@ namespace praticeC_
 
             File.WriteAllText(saveFilePath, Save.ToString());
         }
+
+
 
         /*static void PrintInventory(List<string> inv)
         {
