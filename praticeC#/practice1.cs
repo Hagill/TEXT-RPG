@@ -76,15 +76,17 @@ namespace praticeC_
         class Character
         {
             private int BaseHp = 100;
+            private int BaseStamina = 80;
             public int Level { get; private set; } = 1;
             public string Name { get; set; }
             public string Job { get; set; }
-            public int BaseAttackPoint { get; set; } = 5;
-            public int BaseDefencePoint { get; set; } = 7;
+            public int BaseAttackPoint { get; set; } = 3;
+            public int BaseDefencePoint { get; set; } = 4;
             public int CurrentHp { get; private set; }
             public int Gold { get; private set; } = 1000;
             public int Exp { get; private set; } = 0;
-            public int Stamina { get; private set; } = 2000;
+            public int CurrentStamina { get; private set; }
+
 
             public int CurrentAttackPoint
             {
@@ -119,11 +121,20 @@ namespace praticeC_
                 }
             }
 
+            public int MaxStamina
+            {
+                get
+                {
+                    return BaseStamina + (Level * 20);
+                }
+            }
+
             public Character(string name, string job)
             {
                 Name = name;
                 Job = job;
                 CurrentHp = MaxHp;
+                CurrentStamina = MaxStamina;
             }
             public int DamagedHp(int damage)
             {
@@ -150,14 +161,18 @@ namespace praticeC_
 
             public int UseStamina(int stamina)
             {
-                Stamina -= stamina;
-                return Stamina;
+                CurrentStamina -= stamina;
+                return CurrentStamina;
             }
 
             public int HealStamina(int stamina)
             {
-                Stamina += stamina;
-                return Stamina;
+                CurrentStamina += stamina;
+                if( CurrentStamina > MaxStamina)
+                {
+                    CurrentStamina = MaxStamina;
+                }
+                return CurrentStamina;
             }
 
             public void AddExp(int getExp)
@@ -182,6 +197,7 @@ namespace praticeC_
             {
                 Level++;
                 CurrentHp = MaxHp;
+                CurrentStamina = MaxStamina;
             }
 
             public List<Item> Inventory { get; private set; } = new List<Item>();
@@ -1406,13 +1422,14 @@ namespace praticeC_
                 Console.WriteLine($"||                                                Lv. {player.Level,3}                                                 ||");
                 Console.WriteLine($"||                                         {player.Name,6} ( {player.Job} )                                             ||");
                 Console.WriteLine("||                                                                                                        ||");
-                Console.WriteLine($"||                                        공격력 : {player.CurrentAttackPoint,-5} ( +{player.SumEquipWeaponAp,4} )                                        ||");
-                Console.WriteLine($"||                                        방어력 : {player.CurrentDefencePoint,-5} ( +{player.SumEquipArmorGp,4} )                                        ||");
-                Console.WriteLine($"||                                        체  력 : {player.CurrentHp,-5} / {player.MaxHp, 5}                                          ||");
-                Console.WriteLine($"||                                        E x p  : {player.Exp, -5} / {player.MaxExp,5}                                          ||");
-                Console.Write("||                                        ");
+                Console.WriteLine($"||                                       공격력  : {player.CurrentAttackPoint,-5} ( +{player.SumEquipWeaponAp, 4} )                                        ||");
+                Console.WriteLine($"||                                       방어력  : {player.CurrentDefencePoint,-5} ( +{player.SumEquipArmorGp, 4} )                                        ||");
+                Console.WriteLine($"||                                       체  력  : {player.CurrentHp,-5} / {player.MaxHp, 5}                                          ||");
+                Console.WriteLine($"||                                       E x p   : {player.Exp, -5} / {player.MaxExp, 5}                                          ||");
+                Console.WriteLine($"||                                       스태미나: {player.CurrentStamina,-5} / {player.MaxStamina,5}                                          ||");
+                Console.Write("||                                       ");
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
-                Console.Write($"Gold   : {player.Gold,-8}");
+                Console.Write($"Gold    : {player.Gold,-8}");
                 Console.ForegroundColor = ConsoleColor.Cyan;
                 Console.WriteLine("                                               ||");
                 Console.WriteLine("||                                                                                                        ||");
@@ -1690,7 +1707,7 @@ namespace praticeC_
             Console.WriteLine("============================================================================================================");
             Console.WriteLine("||                                                                                                        ||");
 
-            if (player.Stamina >= 10)
+            if (player.CurrentStamina >= 10)
             {
                 Random rand = new Random();
                 int i = rand.Next(1, 3);
@@ -1700,7 +1717,7 @@ namespace praticeC_
 
                 if (i == 1)
                 {
-                    usedStamina -= 10;
+                    usedStamina += 10;
                     getGold += 500;
                     Console.Write("||                                         몬스터 조우! ");
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -1710,7 +1727,7 @@ namespace praticeC_
                 }
                 else
                 {
-                    usedStamina -= 10;
+                    usedStamina += 10;
                     Console.WriteLine("||                                       아무 일도 일어나지 않았다                                        ||");
                 }
 
@@ -1719,7 +1736,7 @@ namespace praticeC_
             }
             else
             {
-                Console.WriteLine("스태미나가 부족합니다.");
+                Console.WriteLine("||                                         스태미나가 부족합니다.                                         ||");
             }
 
             Console.WriteLine("||                                                                                                        ||");
@@ -1732,7 +1749,7 @@ namespace praticeC_
         {
             Console.Clear();
 
-            if (player.Stamina >= 5)
+            if (player.CurrentStamina >= 5)
             {
                 Random rand = new Random();
                 int i = rand.Next(1, 11);
@@ -1743,7 +1760,7 @@ namespace praticeC_
                 Console.WriteLine("||                                                                                                        ||");
                 if (i == 1)
                 {
-                    usedStamina -= 5;
+                    usedStamina += 5;
                     getGold -= 500;
                     Console.Write("||                            마을 아이들이 모여있다. 간식을 사줘볼까? ");
                     Console.ForegroundColor = ConsoleColor.DarkRed;
@@ -1753,7 +1770,7 @@ namespace praticeC_
                 }
                 else if (i == 2)
                 {
-                    usedStamina -= 5;
+                    usedStamina += 5;
                     getGold += 2000;
                     Console.Write("||                                   촌장님을 만나서 심부름을 했다. + ");
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -1763,7 +1780,7 @@ namespace praticeC_
                 }
                 else if (i <= 4)
                 {
-                    usedStamina -= 5;
+                    usedStamina += 5;
                     getGold += 1000;
                     Console.Write("||                                  길 읽은 사람을 안내해주었다. + ");
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -1773,7 +1790,7 @@ namespace praticeC_
                 }
                 else if (i <= 7)
                 {
-                    usedStamina -= 5;
+                    usedStamina += 5;
                     getGold += 500;
                     Console.Write("||                            마을 주민과 인사를 나눴다. 선물을 받았다. + ");
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -1783,7 +1800,7 @@ namespace praticeC_
                 }
                 else
                 {
-                    usedStamina -= 5;
+                    usedStamina += 5;
                     Console.WriteLine("||                                       아무 일도 일어나지 않았다                                        ||");
                 }
 
@@ -1793,7 +1810,9 @@ namespace praticeC_
             }
             else
             {
-                Console.WriteLine("스태미나가 부족합니다.");
+                Console.WriteLine("============================================================================================================");
+                Console.WriteLine("||                                                                                                        ||");
+                Console.WriteLine("||                                         스태미나가 부족합니다.                                         ||");
             }
             Console.WriteLine("||                                                                                                        ||");
             Console.WriteLine("============================================================================================================");
@@ -1808,7 +1827,7 @@ namespace praticeC_
             Console.Clear();
             Console.WriteLine("============================================================================================================");
             Console.WriteLine("||                                                                                                        ||");
-            if (player.Stamina >= 15)
+            if (player.CurrentStamina >= 15)
             {
                 Random rand = new Random();
                 int i = rand.Next(1, 101);
@@ -1818,19 +1837,19 @@ namespace praticeC_
 
                 if (i <= 15)
                 {
-                    usedStamina -= 15;
+                    usedStamina += 15;
                     getExp += 60;
                     Console.WriteLine("||                                      훈련이 잘 되었습니다! + 60Exp                                     ||");
                 }
                 else if (i <= 75)
                 {
-                    usedStamina -= 15;
+                    usedStamina += 15;
                     getExp += 40;
                     Console.WriteLine("||                                  오늘하루 열심히 훈련했습니다. + 40Exp                                 ||");
                 }
                 else if (i <= 100)
                 {
-                    usedStamina -= 15;
+                    usedStamina += 15;
                     getExp += 30;
                     Console.WriteLine("||                                      하기 싫다... 훈련이... + 30Exp                                    ||");
                 }
@@ -1839,7 +1858,7 @@ namespace praticeC_
             }
             else
             {
-                Console.WriteLine("스태미나가 부족합니다.");
+                Console.WriteLine("||                                         스태미나가 부족합니다.                                         ||");
             }
             Console.WriteLine("||                                                                                                        ||");
             Console.WriteLine("============================================================================================================");
@@ -2459,9 +2478,9 @@ namespace praticeC_
             Console.WriteLine("||                                      던전 클리어에 실패했습니다.                                       ||");
             Console.WriteLine("||                                               탐험 결과                                                ||");
             Console.WriteLine("||                                                                                                        ||");
-            Console.Write($"|| 체력 {player.CurrentHp} -> ");
+            Console.Write($"|| 체력 {player.CurrentHp,7} -> ");
             player.DamagedHp(damaged);
-            Console.WriteLine($" {player.CurrentHp}                                                                                        ||");
+            Console.WriteLine($" {player.CurrentHp,-7}                                                                               ||");
             Console.WriteLine("============================================================================================================");
             Console.WriteLine("아무 키나 입력해 뒤로가기");
             Console.ReadKey();
